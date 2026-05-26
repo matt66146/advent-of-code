@@ -1,10 +1,11 @@
 ﻿var input = File.ReadAllLines("testInput.txt");
 
-Part1(input);
+//Part1(input);
 Part2(input);
 
 static void Part2(string[] input)
 {
+    long answer = 0;
     List<(long x, long y)> redTiles = new();
     List<(long x, long y)> greenTiles = new();
 
@@ -12,17 +13,63 @@ static void Part2(string[] input)
 
     GenerateGreenTiles(redTiles, greenTiles);
 
+    for (int i = 0; i < redTiles.Count - 1; i++)
+    {
+        for (int j = i + 1; j < redTiles.Count; j++)
+        {
+            long startX = 0;
+            long startY = 0;
+            long endX = 0;
+            long endY = 0;
 
-    foreach (var tile in redTiles)
-    {
-        Console.WriteLine($"{tile.x},{tile.y}");
+
+            if (redTiles[i].x < redTiles[j].x)
+            {
+                startX = redTiles[i].x;
+                endX = redTiles[j].x;
+            }
+            else
+            {
+                startX = redTiles[j].x;
+                endX = redTiles[i].x;
+            }
+
+
+            if (redTiles[i].y < redTiles[j].y)
+            {
+                startY = redTiles[i].y;
+                endY = redTiles[j].y;
+            }
+            else
+            {
+                startY = redTiles[j].y;
+                endY = redTiles[i].y;
+            }
+            bool found = true;
+            //(0,0) (3,2)
+            for (long n = startX; n <= endX; n++)
+            {
+                for (long z = startY; z <= endY; z++)
+                {
+                    (long x, long y) currentTile = (n, z);
+                    if (!redTiles.Contains(currentTile))
+                    {
+                        if (!greenTiles.Contains(currentTile))
+                        {
+                            found = false;
+                        }
+                    }
+                }
+            }
+            if (found)
+            {
+                long area = (Math.Abs(redTiles[i].x - redTiles[j].x) + 1) * (Math.Abs(redTiles[i].y - redTiles[j].y) + 1);
+                if (area > answer) answer = area;
+            }
+        }
     }
-    Console.WriteLine("-Green Tiles-");
-    foreach (var tile in greenTiles)
-    {
-        Console.WriteLine($"{tile.x},{tile.y}");
-    }
-    Console.WriteLine(greenTiles.Count);
+    Console.WriteLine(answer);
+
 }
 static void GenerateRedTiles(string[] input, List<(long x, long y)> redTiles)
 {
